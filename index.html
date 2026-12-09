@@ -84,6 +84,7 @@
 
   /* ---- Start screen ---- */
   #start {
+    --ar: -apple-system, BlinkMacSystemFont, "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, "Helvetica Neue", Arial, sans-serif;
     position: fixed;
     inset: 0;
     z-index: 100;
@@ -91,10 +92,11 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(32px, 9vh, 64px);
-    padding: 28px;
+    gap: clamp(34px, 8.5vh, 62px);
+    padding: 28px 22px;
     background: #000;
     text-align: center;
+    direction: rtl;
     opacity: 1;
     transition: opacity 1s ease;
   }
@@ -102,35 +104,86 @@
     opacity: 0;
     pointer-events: none;
   }
-  #start .name {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-    font-size: clamp(58px, 21vw, 150px);
-    font-weight: 300;
-    line-height: 1.15;
-    color: rgba(255, 255, 255, 0.93);
-    letter-spacing: 0.01em;
+  #start .ask {
+    font-family: var(--ar);
+    font-size: clamp(25px, 7.2vw, 44px);
+    font-weight: 400;
+    line-height: 1.72;
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, 0.95);
+    max-width: min(94vw, 620px);
+    padding: 0.1em 0.06em 0.16em;
+    text-align: center;
+    text-wrap: balance;
     text-shadow: 0 0 46px rgba(255, 255, 255, 0.10);
   }
-  #start .go {
+  #start .ask .rose {
+    display: inline-block;
+    margin-inline-start: 0.12em;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    font-size: 0.9em;
+    line-height: 1;
+    vertical-align: -0.06em;
+  }
+  #start .answers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 4.2vw, 24px);
+    flex-wrap: wrap;
+  }
+  /* The button box keeps its size, so the tap target never shrinks with the label */
+  #start .ans {
     appearance: none;
     -webkit-appearance: none;
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.26);
-    border-radius: 999px;
-    color: rgba(255, 255, 255, 0.86);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-    font-size: 17px;
-    font-weight: 400;
-    letter-spacing: 0.04em;
-    padding: 15px 44px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 126px;
+    min-height: 62px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
-  #start .go:hover,
-  #start .go:active {
-    background: rgba(255, 255, 255, 0.09);
-    border-color: rgba(255, 255, 255, 0.42);
-    color: #fff;
+  #start .ans .face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 122px;
+    height: 56px;
+    padding: 0 26px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.9);
+    font-family: var(--ar);
+    font-size: clamp(17px, 4.6vw, 20px);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    white-space: nowrap;
+    transform-origin: 50% 50%;
+    transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.3, 1),
+                background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  }
+  #start .ans.yes .face {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.9);
+    color: #0a0a0c;
+    font-weight: 600;
+  }
+  #start .ans:hover .face,
+  #start .ans:active .face {
+    border-color: rgba(255, 255, 255, 0.44);
+  }
+  #start .ans.yes:hover .face,
+  #start .ans.yes:active .face {
+    background: #fff;
+    border-color: #fff;
   }
 </style>
 </head>
@@ -138,8 +191,11 @@
 <div id="badge">Lily &middot; Point-Lines</div>
 <canvas id="gl"></canvas>
 <div id="start">
-  <div class="name" lang="ar" dir="rtl">حنونة</div>
-  <button class="go" id="startBtn" type="button" lang="ar" dir="rtl">دوسي</button>
+  <div class="ask" lang="ar" dir="rtl">ممكن أديكي وردة يا حنونة؟&#160;<span class="rose" aria-hidden="true">🌹</span></div>
+  <div class="answers" dir="rtl">
+    <button class="ans yes" id="yesBtn" type="button" lang="ar"><span class="face">أيوة</span></button>
+    <button class="ans no" id="noBtn" type="button" lang="ar"><span class="face">لا</span></button>
+  </div>
 </div>
 <nav id="ui" aria-label="Flower selector">
   <button class="pill active" data-flower="lily">Lily</button>
@@ -1377,8 +1433,8 @@ function playChime() {
   }
 }
 
-// --- Auto-tour: every 8s move to the next flower; a manual pick restarts it ---
-const TOUR_MS = 8000;
+// --- Auto-tour: every 2s move to the next flower; a manual pick restarts it ---
+const TOUR_MS = 2000;
 let tourOn = false;
 let tourTimer = null;
 function tourTick() {
@@ -1397,7 +1453,20 @@ function startTour() {
 }
 
 const startEl = document.getElementById('start');
-const startBtn = document.getElementById('startBtn');
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const noFace = noBtn.querySelector('.face');
+// "لا" only shrinks: each tap keeps 84% of the previous size, floored so it never vanishes.
+// The button box stays full size, so it stays easy to tap however small the label gets.
+let noScale = 1;
+const NO_STEP = 0.84;
+const NO_FLOOR = 0.4;
+noBtn.addEventListener('click', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  noScale = Math.max(NO_FLOOR, noScale * NO_STEP);
+  noFace.style.transform = 'scale(' + noScale.toFixed(3) + ')';
+});
 function beginShow() {
   if (started) return;
   started = true;
@@ -1410,7 +1479,7 @@ function beginShow() {
   bloom.progress = 0.0;
   startTour();
 }
-startBtn.addEventListener('click', beginShow);
+yesBtn.addEventListener('click', beginShow);
 
 // Load initial flower and unfurl on page open
 applyFlowerGeometry('lily');
